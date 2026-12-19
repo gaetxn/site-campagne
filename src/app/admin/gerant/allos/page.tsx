@@ -4,20 +4,20 @@ import { AllosClient } from "./AllosClient";
 
 export const dynamic = "force-dynamic";
 
-async function getAlloTypes(): Promise<AlloType[]> {
+async function getAlloTypes(): Promise<{ alloTypes: AlloType[]; errorMessage: string | null }> {
   const { data, error } = await supabase
     .from("allo_types")
     .select("*")
     .order("sort_order", { ascending: true });
   if (error) {
     console.error(error);
-    return [];
+    return { alloTypes: [], errorMessage: `${error.message} (code ${error.code ?? "?"})` };
   }
-  return data as AlloType[];
+  return { alloTypes: (data ?? []) as AlloType[], errorMessage: null };
 }
 
 export default async function GerantAllosPage() {
-  const alloTypes = await getAlloTypes();
+  const { alloTypes, errorMessage } = await getAlloTypes();
 
   return (
     <div className="flex flex-col gap-8">
@@ -27,6 +27,11 @@ export default async function GerantAllosPage() {
           Ajoute un nouvel allo ou une photo descriptive pour un allo existant.
         </p>
       </header>
+      {errorMessage && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {errorMessage}
+        </p>
+      )}
       <AllosClient initialAlloTypes={alloTypes} />
     </div>
   );

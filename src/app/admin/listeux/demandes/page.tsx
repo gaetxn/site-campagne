@@ -4,7 +4,7 @@ import { DemandesClient, type AlloRequestWithType } from "./DemandesClient";
 
 export const dynamic = "force-dynamic";
 
-async function getPendingRequests(): Promise<AlloRequestWithType[]> {
+async function getPendingRequests(): Promise<{ requests: AlloRequestWithType[]; errorMessage: string | null }> {
   const { data, error } = await supabase
     .from("allo_requests")
     .select("*, allo_types(name, is_custom)")
@@ -13,13 +13,16 @@ async function getPendingRequests(): Promise<AlloRequestWithType[]> {
     .order("submitted_at", { ascending: true });
   if (error) {
     console.error(error);
-    return [];
+    return { requests: [], errorMessage: `${error.message} (code ${error.code ?? "?"})` };
   }
-  return data as unknown as AlloRequestWithType[];
+  return { requests: data as unknown as AlloRequestWithType[], errorMessage: null };
 }
 
 export default async function DemandesPage() {
-  const [requests, role] = await Promise.all([getPendingRequests(), getCurrentAdminRole()]);
+  const [{ requests, errorMessage }, role] = await Promise.all([
+    getPendingRequests(),
+    getCurrentAdminRole(),
+  ]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -29,6 +32,11 @@ export default async function DemandesPage() {
           Triées par créneau demandé, puis par date d&apos;envoi de la demande.
         </p>
       </header>
+      {errorMessage && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {errorMessage}
+        </p>
+      )}
       <DemandesClient initialRequests={requests} canDelete={role === "gerant"} />
     </div>
   );

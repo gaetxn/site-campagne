@@ -26,7 +26,7 @@ export default async function RepasDetailPage({
   const { date, service } = await params;
   if (!isValidMealSlot(date, service)) notFound();
 
-  const [{ data: menu }, open] = await Promise.all([
+  const [{ data: menu, error: menuError }, open] = await Promise.all([
     supabase
       .from("meal_menus")
       .select("menu_text")
@@ -37,16 +37,22 @@ export default async function RepasDetailPage({
   ]);
 
   let signups: MealSignup[] = [];
+  let signupsError: string | null = null;
   if (open) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("meal_signups")
       .select("*")
       .eq("meal_date", date)
       .eq("service", service)
       .order("submitted_at", { ascending: true })
       .limit(100);
+    if (error) signupsError = `${error.message} (code ${error.code ?? "?"})`;
     signups = (data as MealSignup[]) ?? [];
   }
+
+  const errorMessage = menuError
+    ? `${menuError.message} (code ${menuError.code ?? "?"})`
+    : signupsError;
 
   return (
     <div className="flex flex-col gap-10">
@@ -58,6 +64,12 @@ export default async function RepasDetailPage({
           {menu?.menu_text ?? "Le menu n'a pas encore été décidé"}
         </h1>
       </header>
+
+      {errorMessage && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {errorMessage}
+        </p>
+      )}
 
       <p className="rounded-sm border border-ink-border bg-ink-raised px-5 py-4 text-sm text-paper-dim">
         Pas la peine de vous inscrire deux fois au shotgun, on supprimera les

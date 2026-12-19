@@ -4,20 +4,20 @@ import type { EventItem } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-async function getEvents(): Promise<EventItem[]> {
+async function getEvents(): Promise<{ events: EventItem[]; errorMessage: string | null }> {
   const { data, error } = await supabase
     .from("events")
     .select("*")
     .order("sort_order", { ascending: true });
   if (error) {
     console.error(error);
-    return [];
+    return { events: [], errorMessage: `${error.message} (code ${error.code ?? "?"})` };
   }
-  return data as EventItem[];
+  return { events: (data ?? []) as EventItem[], errorMessage: null };
 }
 
 export default async function EvenementPage() {
-  const events = await getEvents();
+  const { events, errorMessage } = await getEvents();
 
   return (
     <div className="flex flex-col gap-10">
@@ -25,6 +25,12 @@ export default async function EvenementPage() {
         <h1 className="font-display text-4xl text-paper">Nos événements</h1>
         <p className="text-fog">Ce qu&apos;organise la liste prochainement.</p>
       </header>
+
+      {errorMessage && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {errorMessage}
+        </p>
+      )}
 
       {events.length === 0 ? (
         <p className="text-fog">

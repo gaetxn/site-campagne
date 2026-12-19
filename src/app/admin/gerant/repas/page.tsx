@@ -23,8 +23,9 @@ export default async function GerantRepasPage({
 
   let menuText: string | null = null;
   let signups: MealSignup[] = [];
+  let errorMessage: string | null = null;
   if (slotValid) {
-    const [{ data: menu }, { data: signupData }] = await Promise.all([
+    const [{ data: menu, error: menuError }, { data: signupData, error: signupError }] = await Promise.all([
       supabase
         .from("meal_menus")
         .select("menu_text")
@@ -40,6 +41,8 @@ export default async function GerantRepasPage({
     ]);
     menuText = menu?.menu_text ?? null;
     signups = (signupData as MealSignup[]) ?? [];
+    const firstError = menuError ?? signupError;
+    if (firstError) errorMessage = `${firstError.message} (code ${firstError.code ?? "?"})`;
   }
 
   return (
@@ -71,6 +74,12 @@ export default async function GerantRepasPage({
           </div>
         ))}
       </div>
+
+      {errorMessage && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {errorMessage}
+        </p>
+      )}
 
       {slotValid && (
         <>

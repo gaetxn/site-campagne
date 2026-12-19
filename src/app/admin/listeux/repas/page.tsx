@@ -21,13 +21,15 @@ export default async function ListeuxRepasPage({
   const slotValid = date && service && isValidMealSlot(date, service);
 
   let signups: MealSignup[] = [];
+  let errorMessage: string | null = null;
   if (slotValid) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("meal_signups")
       .select("*")
       .eq("meal_date", date)
       .eq("service", service)
       .order("delivery_location", { ascending: true });
+    if (error) errorMessage = `${error.message} (code ${error.code ?? "?"})`;
     signups = (data as MealSignup[]) ?? [];
   }
 
@@ -60,6 +62,12 @@ export default async function ListeuxRepasPage({
           </div>
         ))}
       </div>
+
+      {errorMessage && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {errorMessage}
+        </p>
+      )}
 
       {slotValid && (
         <>
