@@ -132,6 +132,24 @@ drop policy if exists "public delete meal_signups" on meal_signups;
 create policy "public delete meal_signups" on meal_signups for delete using (true);
 
 -- ----------------------------------------------------------------------------
+-- DROITS D'ACCES (GRANT) — différent des policies RLS au-dessus !
+-- ----------------------------------------------------------------------------
+-- Important : une policy RLS "using (true)" ne suffit pas à elle seule. En
+-- Postgres, le rôle doit d'abord avoir le droit de base sur la table (GRANT)
+-- ; RLS ne fait que restreindre ensuite *parmi* ce que ce droit autorise déjà.
+-- Quand une table est créée depuis le Dashboard Supabase, ces GRANT sont
+-- faits automatiquement pour toi. Depuis le SQL Editor (notre cas), il faut
+-- les écrire explicitement, sinon : "permission denied for table ..." (42501).
+
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update, delete on allo_types to anon, authenticated;
+grant select, insert, update, delete on allo_requests to anon, authenticated;
+grant select, insert, update, delete on events to anon, authenticated;
+grant select, insert, update, delete on meal_menus to anon, authenticated;
+grant select, insert, update, delete on meal_signups to anon, authenticated;
+
+-- ----------------------------------------------------------------------------
 -- STOCKAGE DES PHOTOS (allos et événements)
 -- ----------------------------------------------------------------------------
 insert into storage.buckets (id, name, public)
@@ -149,6 +167,9 @@ create policy "public upload photos" on storage.objects
 drop policy if exists "public update photos" on storage.objects;
 create policy "public update photos" on storage.objects
   for update using (bucket_id = 'photos') with check (bucket_id = 'photos');
+
+grant usage on schema storage to anon, authenticated;
+grant select, insert, update on storage.objects to anon, authenticated;
 
 -- ----------------------------------------------------------------------------
 -- DONNEES DE DEPART
