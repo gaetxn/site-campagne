@@ -17,11 +17,6 @@ export function NavDrawer() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
-  // Ferme le tiroir à chaque changement de page.
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
   // Empêche le scroll du fond quand le tiroir est ouvert.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -63,6 +58,7 @@ export function NavDrawer() {
             <Link
               key={link.href}
               href={link.href}
+              onClick={() => setOpen(false)}
               className={`rounded-sm px-3 py-3 font-display text-xl transition-colors ${
                 active
                   ? "bg-ink text-brass-bright"
