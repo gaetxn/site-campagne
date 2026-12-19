@@ -1,0 +1,73 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+const MENUS = [
+  {
+    href: "/allo",
+    label: "Allo",
+    description: "Besoin d'un coup de main pour la vaisselle, le ménage ou autre chose ? Demande un allo.",
+  },
+  {
+    href: "/repas",
+    label: "Repas",
+    description: "Le menu du jour, midi et soir, et les inscriptions pour être livré.",
+  },
+  {
+    href: "/evenement",
+    label: "Nos événements",
+    description: "Tout ce qu'organise la liste dans les prochaines semaines.",
+  },
+];
+
+export default function AccueilPage() {
+  return (
+    <div className="flex flex-col gap-20">
+      <section className="flex flex-col items-center gap-8 text-center">
+        <div className="relative h-40 w-40 overflow-hidden rounded-full border border-brass/40 sm:h-52 sm:w-52">
+          <Image
+            src="/logo.png"
+            alt="Logo de la liste Peaky Blind'as"
+            fill
+            priority
+            sizes="(min-width: 640px) 208px, 160px"
+            className="object-cover"
+          />
+        </div>
+        <div className="flex flex-col gap-3">
+          <h1 className="font-display text-5xl leading-none text-paper sm:text-6xl">
+            Peaky Blind&apos;as
+          </h1>
+          <p className="text-balance text-fog">
+            La liste qui s&apos;occupe de toi.
+          </p>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-6">
+        <div className="engraved-rule" />
+        <ul className="flex flex-col gap-4">
+          {MENUS.map((menu) => (
+            <li key={menu.href}>
+              <Link
+                href={menu.href}
+                className="group flex items-center justify-between gap-4 rounded-sm border border-ink-border bg-ink-raised px-6 py-5 transition-colors hover:border-brass"
+              >
+                <span className="flex flex-col gap-1">
+                  <span className="font-display text-2xl text-paper group-hover:text-brass-bright">
+                    {menu.label}
+                  </span>
+                  <span className="text-sm text-fog">{menu.description}</span>
+                </span>
+                <ArrowRight
+                  size={20}
+                  className="shrink-0 text-fog transition-transform group-hover:translate-x-1 group-hover:text-brass-bright"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

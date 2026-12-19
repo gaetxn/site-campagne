@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --color-ink: #121016;
+  --color-ink-raised: #1c1a22;
+  --color-ink-border: #2d2a35;
+  --color-paper: #ece6d8;
+  --color-paper-dim: #a7a194;
+  --color-brass: #b1904f;
+  --color-brass-bright: #d4b06c;
+  --color-fog: #716c7a;
+  --color-oxblood: #8a3b2a;
+  --color-moss: #5c7a5f;
+}
+
+@theme inline {
+  --color-ink: var(--color-ink);
+  --color-ink-raised: var(--color-ink-raised);
+  --color-ink-border: var(--color-ink-border);
+  --color-paper: var(--color-paper);
+  --color-paper-dim: var(--color-paper-dim);
+  --color-brass: var(--color-brass);
+  --color-brass-bright: var(--color-brass-bright);
+  --color-fog: var(--color-fog);
+  --color-oxblood: var(--color-oxblood);
+  --color-moss: var(--color-moss);
+
+  --font-display: "Bitter", ui-serif, Georgia, serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+::selection {
+  background: var(--color-brass);
+  color: var(--color-ink);
+}
+
+/* Fine ligne gravée, utilisée comme séparateur plutôt que des ombres de carte */
+.engraved-rule {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-brass) 20%,
+    var(--color-brass) 80%,
+    transparent
+  );
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
