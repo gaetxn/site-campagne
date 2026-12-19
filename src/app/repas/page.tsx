@@ -4,7 +4,17 @@ import {
   MEAL_SERVICES,
   formatMealDate,
   formatServiceLabel,
+  getShotgunOpensAt,
+  isShotgunOpen,
 } from "@/lib/meal-days";
+
+const TIME_FORMATTER = new Intl.DateTimeFormat("fr-FR", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Paris",
+});
+
+export const dynamic = "force-dynamic";
 
 export default function RepasIndexPage() {
   return (
@@ -26,15 +36,21 @@ export default function RepasIndexPage() {
               {formatMealDate(date)}
             </span>
             <div className="flex gap-3">
-              {MEAL_SERVICES.map((service) => (
-                <Link
-                  key={service}
-                  href={`/repas/${date}/${service}`}
-                  className="rounded-sm border border-ink-border px-4 py-2 text-sm text-paper transition-colors hover:border-brass hover:text-brass-bright"
-                >
-                  {formatServiceLabel(service)}
-                </Link>
-              ))}
+              {MEAL_SERVICES.map((service) => {
+                const open = isShotgunOpen(date, service);
+                return (
+                  <Link
+                    key={service}
+                    href={`/repas/${date}/${service}`}
+                    className="flex flex-col items-center gap-0.5 rounded-sm border border-ink-border px-4 py-2 text-sm text-paper transition-colors hover:border-brass hover:text-brass-bright"
+                  >
+                    <span>{formatServiceLabel(service)}</span>
+                    <span className={`text-xs ${open ? "text-moss" : "text-fog"}`}>
+                      {open ? "ouvert" : `dès ${TIME_FORMATTER.format(getShotgunOpensAt(date, service))}`}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </li>
         ))}

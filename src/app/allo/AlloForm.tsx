@@ -154,6 +154,8 @@ export function AlloForm({ alloTypes }: { alloTypes: AlloType[] }) {
               id="phone"
               type="tel"
               required
+              pattern="[0-9+\s().-]{6,}"
+              title="Un numéro de téléphone valide (chiffres, espaces, +, - acceptés)"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="rounded-sm border border-ink-border bg-ink px-4 py-3 text-paper outline-none focus:border-brass"

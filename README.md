@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Peaky Blind'as
 
-## Getting Started
+Site de la liste BDS Peaky Blind'as (IMT Atlantique). Next.js + Supabase, déployé sur Vercel.
 
-First, run the development server:
+## Mise en route
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Copier `.env.example` en `.env.local` et remplir les valeurs (voir Vercel > Settings > Environment Variables pour les valeurs de prod).
+2. Coller le contenu de `supabase/schema.sql` dans Supabase > SQL Editor > Run (script idempotent, relançable sans risque).
+3. `npm install && npm run dev`
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Comptes admin
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Deux rôles, mots de passe définis via les variables d'env `ADMIN_PASSWORD_LISTEUX` et `ADMIN_PASSWORD_GERANT`. Le gérant a accès à tout ce que voit un listeux, plus 3 sous-menus de gestion.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Sécurité — à savoir
 
-## Learn More
+Il n'y a pas de clé `service_role` Supabase dans ce projet (volontairement : elle donne un accès total à la base et ne doit jamais être exposée côté client ou partagée). Résultat : les policies RLS sont permissives, et la vraie barrière admin est le mot de passe + cookie de session géré par l'app (voir commentaire en tête de `supabase/schema.sql`). Suffisant pour un outil interne d'asso étudiante sans données sensibles, mais à durcir si les besoins évoluent (vrais comptes Supabase Auth par ex.).
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/` — pages (accueil, allo, repas, evenement, admin)
+- `src/lib/` — client Supabase, sessions admin, helpers dates repas
+- `src/proxy.ts` — protège les routes `/admin/listeux` et `/admin/gerant`
+- `supabase/schema.sql` — schéma complet + données de départ
