@@ -132,6 +132,25 @@ drop policy if exists "public delete meal_signups" on meal_signups;
 create policy "public delete meal_signups" on meal_signups for delete using (true);
 
 -- ----------------------------------------------------------------------------
+-- STOCKAGE DES PHOTOS (allos et événements)
+-- ----------------------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('photos', 'photos', true)
+on conflict (id) do nothing;
+
+drop policy if exists "public read photos" on storage.objects;
+create policy "public read photos" on storage.objects
+  for select using (bucket_id = 'photos');
+
+drop policy if exists "public upload photos" on storage.objects;
+create policy "public upload photos" on storage.objects
+  for insert with check (bucket_id = 'photos');
+
+drop policy if exists "public update photos" on storage.objects;
+create policy "public update photos" on storage.objects
+  for update using (bucket_id = 'photos') with check (bucket_id = 'photos');
+
+-- ----------------------------------------------------------------------------
 -- DONNEES DE DEPART
 -- ----------------------------------------------------------------------------
 
