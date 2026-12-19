@@ -12,9 +12,15 @@ if (!url || !anonKey) {
   );
 }
 
-export const supabase = createClient(url ?? "", anonKey ?? "", {
-  auth: { persistSession: false },
-});
+// createClient() exige une URL valide : si la variable d'env est absente, on
+// retombe sur un placeholder pour ne jamais faire planter le build entier.
+// Les appels réseau échoueront proprement à l'exécution avec un message
+// clair dans la console, au lieu de casser la compilation de toutes les pages.
+export const supabase = createClient(
+  url && url.length > 0 ? url : "https://placeholder.supabase.co",
+  anonKey && anonKey.length > 0 ? anonKey : "placeholder-anon-key",
+  { auth: { persistSession: false } }
+);
 
 export type AlloType = {
   id: string;
