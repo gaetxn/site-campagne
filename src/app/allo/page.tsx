@@ -4,20 +4,20 @@ import { AlloForm } from "./AlloForm";
 
 export const dynamic = "force-dynamic";
 
-async function getAlloTypes(): Promise<AlloType[]> {
+async function getAlloTypes(): Promise<{ data: AlloType[]; errorMessage: string | null }> {
   const { data, error } = await supabase
     .from("allo_types")
     .select("*")
     .order("sort_order", { ascending: true });
   if (error) {
     console.error(error);
-    return [];
+    return { data: [], errorMessage: `${error.message} (code ${error.code ?? "?"})` };
   }
-  return data as AlloType[];
+  return { data: (data ?? []) as AlloType[], errorMessage: null };
 }
 
 export default async function AlloPage() {
-  const alloTypes = await getAlloTypes();
+  const { data: alloTypes, errorMessage } = await getAlloTypes();
 
   return (
     <div className="flex flex-col gap-10">
@@ -28,6 +28,12 @@ export default async function AlloPage() {
           sous réserve de listeux disponibles.
         </p>
       </header>
+
+      {errorMessage && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {errorMessage}
+        </p>
+      )}
 
       <AlloForm alloTypes={alloTypes} />
     </div>
