@@ -18,6 +18,11 @@ const MENUS = [
     label: "Nos événements",
     description: "Tout ce qu'organise la liste dans les prochaines semaines.",
   },
+  {
+    href: "/espace-detente",
+    label: "Espace détente",
+    description: "Un petit jeu pour souffler entre deux cours, avec classement du jour.",
+  },
 ];
 
 export default function AccueilPage() {

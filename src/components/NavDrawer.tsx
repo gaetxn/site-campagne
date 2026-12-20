@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/allo", label: "Allo" },
   { href: "/repas", label: "Repas" },
   { href: "/evenement", label: "Nos événements" },
+  { href: "/espace-detente", label: "Espace détente" },
   { href: "/admin", label: "Admin" },
 ];
 

@@ -84,6 +84,18 @@ create index if not exists idx_meal_signups_order
   on meal_signups (meal_date, service, submitted_at);
 
 -- ----------------------------------------------------------------------------
+-- ESPACE DETENTE (mini-jeu + classement du jour)
+-- ----------------------------------------------------------------------------
+create table if not exists game_scores (
+  id uuid primary key default gen_random_uuid(),
+  pseudo text not null,
+  score integer not null check (score >= 0),
+  played_at timestamptz not null default now()
+);
+
+create index if not exists idx_game_scores_played_at on game_scores (played_at desc);
+
+-- ----------------------------------------------------------------------------
 -- RLS — NOTE IMPORTANTE DE SECURITE
 -- ----------------------------------------------------------------------------
 -- On n'a pas de clé "service_role" côté serveur (volontairement : cette clé
@@ -107,6 +119,7 @@ alter table allo_requests enable row level security;
 alter table events enable row level security;
 alter table meal_menus enable row level security;
 alter table meal_signups enable row level security;
+alter table game_scores enable row level security;
 
 drop policy if exists "public read allo_types" on allo_types;
 create policy "public read allo_types" on allo_types for select using (true);
@@ -156,6 +169,12 @@ grant select, insert, update, delete on allo_requests to anon, authenticated;
 grant select, insert, update, delete on events to anon, authenticated;
 grant select, insert, update, delete on meal_menus to anon, authenticated;
 grant select, insert, update, delete on meal_signups to anon, authenticated;
+grant select, insert on game_scores to anon, authenticated;
+
+drop policy if exists "public read game_scores" on game_scores;
+create policy "public read game_scores" on game_scores for select using (true);
+drop policy if exists "public insert game_scores" on game_scores;
+create policy "public insert game_scores" on game_scores for insert with check (true);
 
 -- ----------------------------------------------------------------------------
 -- STOCKAGE DES PHOTOS (allos et événements)
