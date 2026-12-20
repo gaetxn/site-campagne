@@ -6,7 +6,13 @@ import { supabase } from "@/lib/supabase";
 import type { AlloType } from "@/lib/supabase";
 import { uploadPhoto } from "@/lib/upload-photo";
 
-function PhotoCell({ allo, onUpdated }: { allo: AlloType; onUpdated: (url: string) => void }) {
+function PhotoCell({
+  allo,
+  onUpdated,
+}: {
+  allo: AlloType;
+  onUpdated: (url: string | null) => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
 
@@ -28,6 +34,13 @@ function PhotoCell({ allo, onUpdated }: { allo: AlloType; onUpdated: (url: strin
     }
   }
 
+  async function handleRemove() {
+    setBusy(true);
+    const { error } = await supabase.from("allo_types").update({ photo_url: null }).eq("id", allo.id);
+    if (!error) onUpdated(null);
+    setBusy(false);
+  }
+
   return (
     <div className="flex items-center gap-3">
       {allo.photo_url && (
@@ -44,6 +57,16 @@ function PhotoCell({ allo, onUpdated }: { allo: AlloType; onUpdated: (url: strin
       >
         {busy ? "Envoi..." : allo.photo_url ? "Changer la photo" : "Ajouter une photo"}
       </button>
+      {allo.photo_url && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={handleRemove}
+          className="text-sm text-oxblood hover:underline disabled:opacity-60"
+        >
+          Retirer
+        </button>
+      )}
     </div>
   );
 }
@@ -113,7 +136,7 @@ function ActiveAlloRow({
           >
             {status === "saving" ? "Enregistrement..." : status === "saved" ? "Enregistré ✓" : "Enregistrer"}
           </button>
-          <PhotoCell allo={allo} onUpdated={(url) => onChange({ ...allo, photo_url: url })} />
+          <PhotoCell allo={allo} onUpdated={(photoUrl) => onChange({ ...allo, photo_url: photoUrl })} />
           <button
             type="button"
             disabled={archiving}

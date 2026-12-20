@@ -9,9 +9,11 @@ import { uploadPhoto } from "@/lib/upload-photo";
 function EventEditor({
   event,
   onChange,
+  onDelete,
 }: {
   event: EventItem;
   onChange: (next: EventItem) => void;
+  onDelete: (id: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(event.name);
@@ -19,6 +21,7 @@ function EventEditor({
   const [eventLabel, setEventLabel] = useState(event.event_label ?? "");
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -52,6 +55,23 @@ function EventEditor({
     } finally {
       setUploading(false);
     }
+  }
+
+  async function handleRemovePhoto(url: string) {
+    const nextPhotos = event.photo_urls.filter((p) => p !== url);
+    const { error } = await supabase
+      .from("events")
+      .update({ photo_urls: nextPhotos })
+      .eq("id", event.id);
+    if (!error) onChange({ ...event, photo_urls: nextPhotos });
+  }
+
+  async function handleDeleteEvent() {
+    if (!confirm(`Supprimer définitivement l'événement "${event.name}" ?`)) return;
+    setDeleting(true);
+    const { error } = await supabase.from("events").delete().eq("id", event.id);
+    if (!error) onDelete(event.id);
+    else setDeleting(false);
   }
 
   return (
@@ -101,13 +121,29 @@ function EventEditor({
           >
             {uploading ? "Envoi..." : "Ajouter une photo"}
           </button>
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={handleDeleteEvent}
+            className="ml-auto text-sm text-oxblood hover:underline disabled:opacity-60"
+          >
+            Supprimer l&apos;événement
+          </button>
         </div>
       </form>
       {event.photo_urls.length > 0 && (
         <div className="flex flex-wrap gap-3">
           {event.photo_urls.map((url) => (
-            <div key={url} className="relative h-20 w-28 overflow-hidden rounded-sm border border-ink-border">
+            <div key={url} className="group relative h-20 w-28 overflow-hidden rounded-sm border border-ink-border">
               <Image src={url} alt={name} fill sizes="112px" className="object-cover" />
+              <button
+                type="button"
+                onClick={() => handleRemovePhoto(url)}
+                aria-label="Retirer cette photo"
+                className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink/80 text-xs text-paper opacity-0 transition-opacity group-hover:opacity-100 hover:bg-oxblood"
+              >
+                ×
+              </button>
             </div>
           ))}
         </div>
@@ -155,6 +191,7 @@ export function EvenementsClient({ initialEvents }: { initialEvents: EventItem[]
             onChange={(next) =>
               setEvents((prev) => prev.map((e) => (e.id === next.id ? next : e)))
             }
+            onDelete={(id) => setEvents((prev) => prev.filter((e) => e.id !== id))}
           />
         ))}
       </ul>
