@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className="h-full">
       <body className="min-h-full bg-ink font-sans text-paper antialiased">
         <NavDrawer />
-        <main className="mx-auto w-full max-w-4xl px-6 pb-24 pt-28 sm:px-10">
+        <main className="mx-auto w-full max-w-4xl px-6 pb-24 pt-16 sm:px-10 sm:pt-20">
           {children}
         </main>
       </body>

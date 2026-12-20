@@ -25,7 +25,7 @@ export default async function DemandesPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-3xl text-paper">Demandes d&apos;allo</h1>
         <p className="text-fog">

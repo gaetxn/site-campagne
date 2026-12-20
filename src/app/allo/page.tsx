@@ -21,7 +21,7 @@ export default async function AlloPage() {
   const { data: alloTypes, errorMessage } = await getAlloTypes();
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
         <h1 className="font-display text-4xl text-paper">Allo</h1>
         <p className="rounded-sm border border-ink-border bg-ink-raised px-5 py-4 text-paper-dim">

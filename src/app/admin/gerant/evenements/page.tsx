@@ -20,7 +20,7 @@ export default async function GerantEvenementsPage() {
   const { events, errorMessage } = await getEvents();
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-3xl text-paper">Gestion des événements</h1>
         <p className="text-fog">Modifie un événement existant ou ajoutes-en un nouveau.</p>

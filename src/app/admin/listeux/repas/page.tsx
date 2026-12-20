@@ -34,7 +34,7 @@ export default async function ListeuxRepasPage({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-3xl text-paper">Repas — livraisons</h1>
         <p className="text-fog">Choisis un jour et un service.</p>

@@ -20,7 +20,7 @@ export default async function EvenementPage() {
   const { events, errorMessage } = await getEvents();
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-4xl text-paper">Nos événements</h1>
         <p className="text-fog">Ce qu&apos;organise la liste prochainement.</p>

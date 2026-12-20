@@ -28,7 +28,7 @@ export default async function RepasIndexPage() {
   (menus ?? []).forEach((m) => overrides.set(`${m.meal_date}-${m.service}`, m.shotgun_opens_at));
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-4xl text-paper">Repas</h1>
         <p className="text-fog">

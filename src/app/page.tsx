@@ -27,26 +27,26 @@ const MENUS = [
 
 export default function AccueilPage() {
   return (
-    <div className="flex flex-col gap-20">
-      <section className="flex flex-col items-center gap-8 text-center">
-        <div className="relative">
+    <div className="flex flex-col gap-8">
+      <section className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+        <div className="relative shrink-0">
           <div
             aria-hidden
             className="absolute inset-0 -z-10 scale-150 rounded-full bg-brass/20 blur-3xl"
           />
-          <div className="relative h-40 w-40 overflow-hidden rounded-full border border-brass/40 shadow-[0_0_40px_rgba(177,144,79,0.25)] sm:h-52 sm:w-52">
+          <div className="relative h-24 w-24 overflow-hidden rounded-full border border-brass/40 shadow-[0_0_40px_rgba(177,144,79,0.25)] sm:h-28 sm:w-28">
             <Image
               src="/logo.png"
               alt="Logo de la liste Peaky Blind'as"
               fill
               priority
-              sizes="(min-width: 640px) 208px, 160px"
+              sizes="112px"
               className="object-cover"
             />
           </div>
         </div>
-        <div className="flex flex-col gap-3">
-          <h1 className="font-display text-5xl leading-none text-paper sm:text-6xl">
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display text-4xl leading-none text-paper sm:text-5xl">
             Peaky Blind&apos;as
           </h1>
           <p className="text-balance text-fog">
@@ -55,7 +55,7 @@ export default function AccueilPage() {
         </div>
       </section>
 
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4">
         <div className="engraved-rule" />
         <ul className="flex flex-col gap-4">
           {MENUS.map((menu) => (

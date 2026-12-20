@@ -18,7 +18,7 @@ export function AdminNav({ role }: { role: AdminRole }) {
   const links = role === "gerant" ? [...LISTEUX_LINKS, ...GERANT_LINKS] : LISTEUX_LINKS;
 
   return (
-    <div className="mb-10 flex flex-col gap-4 border-b border-ink-border pb-6">
+    <div className="mb-6 flex flex-col gap-3 border-b border-ink-border pb-4">
       <div className="flex items-center justify-between">
         <span className="text-xs tracking-wide text-fog">
           Connecté en tant que {role === "gerant" ? "gérant" : "listeux"}

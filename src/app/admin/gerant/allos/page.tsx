@@ -21,7 +21,7 @@ export default async function GerantAllosPage() {
   const { alloTypes, errorMessage } = await getAlloTypes();
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-3xl text-paper">Gestion des allos</h1>
         <p className="text-fog">

@@ -63,7 +63,7 @@ function AdminLoginForm() {
 
 export default function AdminPage() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-4xl text-paper">Admin</h1>
         <p className="text-fog">Réservé aux listeux et gérants de la liste.</p>
