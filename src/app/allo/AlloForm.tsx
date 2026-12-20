@@ -79,31 +79,35 @@ export function AlloForm({ alloTypes }: { alloTypes: AlloType[] }) {
                 : "border-ink-border bg-ink-raised/60 hover:border-brass/60"
             }`}
           >
-            <span className="flex items-center gap-3">
-              <input
-                type="radio"
-                name="allo-type"
-                value={allo.id}
-                checked={selectedId === allo.id}
-                onChange={() => setSelectedId(allo.id)}
-                className="h-4 w-4 accent-[var(--color-brass)]"
-              />
+            <span className="flex items-start gap-4">
               {allo.photo_url && (
-                <span className="relative block h-12 w-16 shrink-0 overflow-hidden rounded-sm border border-ink-border">
+                <span className="relative block h-20 w-28 shrink-0 overflow-hidden rounded-sm border border-ink-border sm:h-24 sm:w-32">
                   <Image
                     src={allo.photo_url}
                     alt={allo.name}
                     fill
-                    sizes="64px"
+                    sizes="(min-width: 640px) 128px, 112px"
                     className="object-cover"
                   />
                 </span>
               )}
-              <span className="font-display text-lg text-brass-bright">
-                {allo.name}
+              <span className="flex flex-1 flex-col gap-1">
+                <span className="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="allo-type"
+                    value={allo.id}
+                    checked={selectedId === allo.id}
+                    onChange={() => setSelectedId(allo.id)}
+                    className="h-4 w-4 accent-[var(--color-brass)]"
+                  />
+                  <span className="font-display text-lg text-brass-bright">
+                    {allo.name}
+                  </span>
+                </span>
+                <span className="pl-7 text-sm text-paper-dim">{allo.description}</span>
               </span>
             </span>
-            <span className="pl-7 text-sm text-paper-dim">{allo.description}</span>
           </label>
         ))}
       </fieldset>

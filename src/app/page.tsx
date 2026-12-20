@@ -24,15 +24,21 @@ export default function AccueilPage() {
   return (
     <div className="flex flex-col gap-20">
       <section className="flex flex-col items-center gap-8 text-center">
-        <div className="relative h-40 w-40 overflow-hidden rounded-full border border-brass/40 sm:h-52 sm:w-52">
-          <Image
-            src="/logo.png"
-            alt="Logo de la liste Peaky Blind'as"
-            fill
-            priority
-            sizes="(min-width: 640px) 208px, 160px"
-            className="object-cover"
+        <div className="relative">
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 scale-150 rounded-full bg-brass/20 blur-3xl"
           />
+          <div className="relative h-40 w-40 overflow-hidden rounded-full border border-brass/40 shadow-[0_0_40px_rgba(177,144,79,0.25)] sm:h-52 sm:w-52">
+            <Image
+              src="/logo.png"
+              alt="Logo de la liste Peaky Blind'as"
+              fill
+              priority
+              sizes="(min-width: 640px) 208px, 160px"
+              className="object-cover"
+            />
+          </div>
         </div>
         <div className="flex flex-col gap-3">
           <h1 className="font-display text-5xl leading-none text-paper sm:text-6xl">

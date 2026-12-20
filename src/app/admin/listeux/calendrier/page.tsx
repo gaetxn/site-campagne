@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { getCurrentAdminRole } from "@/lib/current-role";
 import { CalendrierClient } from "./CalendrierClient";
 import type { AlloRequestWithType } from "../demandes/DemandesClient";
 
@@ -18,7 +19,10 @@ async function getAcceptedRequests(): Promise<{ requests: AlloRequestWithType[];
 }
 
 export default async function CalendrierPage() {
-  const { requests, errorMessage } = await getAcceptedRequests();
+  const [{ requests, errorMessage }, role] = await Promise.all([
+    getAcceptedRequests(),
+    getCurrentAdminRole(),
+  ]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -31,7 +35,7 @@ export default async function CalendrierPage() {
           Erreur de connexion à la base : {errorMessage}
         </p>
       )}
-      <CalendrierClient requests={requests} />
+      <CalendrierClient requests={requests} canDelete={role === "gerant"} />
     </div>
   );
 }
