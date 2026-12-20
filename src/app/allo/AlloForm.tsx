@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import type { AlloType } from "@/lib/supabase";
 
@@ -87,6 +88,17 @@ export function AlloForm({ alloTypes }: { alloTypes: AlloType[] }) {
                 onChange={() => setSelectedId(allo.id)}
                 className="h-4 w-4 accent-[var(--color-brass)]"
               />
+              {allo.photo_url && (
+                <span className="relative block h-12 w-16 shrink-0 overflow-hidden rounded-sm border border-ink-border">
+                  <Image
+                    src={allo.photo_url}
+                    alt={allo.name}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                </span>
+              )}
               <span className="font-display text-lg text-brass-bright">
                 {allo.name}
               </span>

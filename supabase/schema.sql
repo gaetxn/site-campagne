@@ -20,6 +20,10 @@ create table if not exists allo_types (
   created_at timestamptz not null default now()
 );
 
+-- "Supprimer" un allo est en réalité un archivage (active=false) : ça évite de
+-- casser les demandes déjà passées qui référencent cet allo_type_id.
+alter table allo_types add column if not exists active boolean not null default true;
+
 create table if not exists allo_requests (
   id uuid primary key default gen_random_uuid(),
   allo_type_id uuid not null references allo_types(id),
@@ -60,6 +64,10 @@ create table if not exists meal_menus (
   menu_text text,
   primary key (meal_date, service)
 );
+
+-- Si rempli, remplace l'horaire par défaut (12h pour midi, 19h30 pour soir,
+-- le jour même) pour ce créneau précis. Laisser vide = comportement par défaut.
+alter table meal_menus add column if not exists shotgun_opens_at timestamptz;
 
 create table if not exists meal_signups (
   id uuid primary key default gen_random_uuid(),

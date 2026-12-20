@@ -59,14 +59,14 @@ export default async function EvenementPage() {
                   {event.photo_urls.map((url) => (
                     <div
                       key={url}
-                      className="relative h-28 w-40 overflow-hidden rounded-sm border border-ink-border"
+                      className="relative h-48 w-64 max-w-full overflow-hidden rounded-sm border border-ink-border bg-ink"
                     >
                       <Image
                         src={url}
                         alt={`Photo de ${event.name}`}
                         fill
-                        sizes="160px"
-                        className="object-cover"
+                        sizes="(min-width: 640px) 256px, 90vw"
+                        className="object-contain"
                       />
                     </div>
                   ))}

@@ -22,13 +22,14 @@ export default async function GerantRepasPage({
   const slotValid = date && service && isValidMealSlot(date, service);
 
   let menuText: string | null = null;
+  let shotgunOpensAt: string | null = null;
   let signups: MealSignup[] = [];
   let errorMessage: string | null = null;
   if (slotValid) {
     const [{ data: menu, error: menuError }, { data: signupData, error: signupError }] = await Promise.all([
       supabase
         .from("meal_menus")
-        .select("menu_text")
+        .select("menu_text, shotgun_opens_at")
         .eq("meal_date", date)
         .eq("service", service)
         .maybeSingle(),
@@ -40,6 +41,7 @@ export default async function GerantRepasPage({
         .order("delivery_location", { ascending: true }),
     ]);
     menuText = menu?.menu_text ?? null;
+    shotgunOpensAt = menu?.shotgun_opens_at ?? null;
     signups = (signupData as MealSignup[]) ?? [];
     const firstError = menuError ?? signupError;
     if (firstError) errorMessage = `${firstError.message} (code ${firstError.code ?? "?"})`;
@@ -84,7 +86,12 @@ export default async function GerantRepasPage({
       {slotValid && (
         <>
           <div className="engraved-rule" />
-          <MenuEditForm date={date} service={service} initialMenuText={menuText} />
+          <MenuEditForm
+            date={date}
+            service={service}
+            initialMenuText={menuText}
+            initialShotgunOpensAt={shotgunOpensAt}
+          />
           <div className="engraved-rule" />
           <RepasAdminClient date={date} service={service} initialSignups={signups} canDelete />
         </>

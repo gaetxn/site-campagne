@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { supabase } from "@/lib/supabase";
 import {
   MEAL_DATES,
   MEAL_SERVICES,
@@ -9,6 +10,8 @@ import {
 } from "@/lib/meal-days";
 
 const TIME_FORMATTER = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "short",
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "Europe/Paris",
@@ -16,7 +19,14 @@ const TIME_FORMATTER = new Intl.DateTimeFormat("fr-FR", {
 
 export const dynamic = "force-dynamic";
 
-export default function RepasIndexPage() {
+export default async function RepasIndexPage() {
+  const { data: menus, error } = await supabase
+    .from("meal_menus")
+    .select("meal_date, service, shotgun_opens_at");
+
+  const overrides = new Map<string, string | null>();
+  (menus ?? []).forEach((m) => overrides.set(`${m.meal_date}-${m.service}`, m.shotgun_opens_at));
+
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
@@ -25,6 +35,12 @@ export default function RepasIndexPage() {
           Choisis un jour et un service pour voir le menu et t&apos;inscrire au shotgun.
         </p>
       </header>
+
+      {error && (
+        <p className="rounded-sm border border-oxblood/50 bg-ink-raised px-5 py-4 text-sm text-oxblood">
+          Erreur de connexion à la base : {error.message} (code {error.code ?? "?"})
+        </p>
+      )}
 
       <ul className="flex flex-col gap-3">
         {MEAL_DATES.map((date) => (
@@ -37,7 +53,8 @@ export default function RepasIndexPage() {
             </span>
             <div className="flex gap-3">
               {MEAL_SERVICES.map((service) => {
-                const open = isShotgunOpen(date, service);
+                const override = overrides.get(`${date}-${service}`) ?? null;
+                const open = isShotgunOpen(date, service, override);
                 return (
                   <Link
                     key={service}
@@ -46,7 +63,7 @@ export default function RepasIndexPage() {
                   >
                     <span>{formatServiceLabel(service)}</span>
                     <span className={`text-xs ${open ? "text-moss" : "text-fog"}`}>
-                      {open ? "ouvert" : `dès ${TIME_FORMATTER.format(getShotgunOpensAt(date, service))}`}
+                      {open ? "ouvert" : `dès ${TIME_FORMATTER.format(getShotgunOpensAt(date, service, override))}`}
                     </span>
                   </Link>
                 );

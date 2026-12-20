@@ -8,6 +8,7 @@ async function getAlloTypes(): Promise<{ alloTypes: AlloType[]; errorMessage: st
   const { data, error } = await supabase
     .from("allo_types")
     .select("*")
+    .order("active", { ascending: false })
     .order("sort_order", { ascending: true });
   if (error) {
     console.error(error);

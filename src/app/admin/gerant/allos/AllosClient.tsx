@@ -35,13 +35,7 @@ function PhotoCell({ allo, onUpdated }: { allo: AlloType; onUpdated: (url: strin
           <Image src={allo.photo_url} alt={allo.name} fill sizes="80px" className="object-cover" />
         </div>
       )}
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleFile}
-        className="hidden"
-      />
+      <input ref={inputRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
       <button
         type="button"
         disabled={busy}
@@ -51,6 +45,111 @@ function PhotoCell({ allo, onUpdated }: { allo: AlloType; onUpdated: (url: strin
         {busy ? "Envoi..." : allo.photo_url ? "Changer la photo" : "Ajouter une photo"}
       </button>
     </div>
+  );
+}
+
+function ActiveAlloRow({
+  allo,
+  onChange,
+  onArchive,
+}: {
+  allo: AlloType;
+  onChange: (next: AlloType) => void;
+  onArchive: (id: string) => void;
+}) {
+  const [name, setName] = useState(allo.name);
+  const [description, setDescription] = useState(allo.description);
+  const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [archiving, setArchiving] = useState(false);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus("saving");
+    const { error } = await supabase
+      .from("allo_types")
+      .update({ name, description })
+      .eq("id", allo.id);
+    if (!error) {
+      onChange({ ...allo, name, description });
+      setStatus("saved");
+    } else {
+      setStatus("idle");
+    }
+  }
+
+  async function handleArchive() {
+    if (!confirm(`Supprimer "${allo.name}" ? Il disparaîtra du menu Allo (les demandes déjà faites restent intactes).`)) return;
+    setArchiving(true);
+    const { error } = await supabase.from("allo_types").update({ active: false }).eq("id", allo.id);
+    if (!error) onArchive(allo.id);
+    setArchiving(false);
+  }
+
+  return (
+    <li className="flex flex-col gap-3 rounded-sm border border-ink-border bg-ink-raised p-5">
+      <form onSubmit={handleSave} className="flex flex-col gap-3">
+        <input
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setStatus("idle");
+          }}
+          className="rounded-sm border border-ink-border bg-ink px-4 py-2 font-display text-lg text-brass-bright outline-none focus:border-brass"
+        />
+        <textarea
+          value={description}
+          onChange={(e) => {
+            setDescription(e.target.value);
+            setStatus("idle");
+          }}
+          rows={2}
+          className="rounded-sm border border-ink-border bg-ink px-4 py-2 text-sm text-paper-dim outline-none focus:border-brass"
+        />
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="submit"
+            disabled={status === "saving"}
+            className="rounded-sm bg-brass px-4 py-2 text-sm text-ink hover:bg-brass-bright disabled:opacity-60"
+          >
+            {status === "saving" ? "Enregistrement..." : status === "saved" ? "Enregistré ✓" : "Enregistrer"}
+          </button>
+          <PhotoCell allo={allo} onUpdated={(url) => onChange({ ...allo, photo_url: url })} />
+          <button
+            type="button"
+            disabled={archiving}
+            onClick={handleArchive}
+            className="ml-auto text-sm text-oxblood hover:underline disabled:opacity-60"
+          >
+            Supprimer
+          </button>
+        </div>
+      </form>
+    </li>
+  );
+}
+
+function ArchivedAlloRow({ allo, onRestore }: { allo: AlloType; onRestore: (next: AlloType) => void }) {
+  const [restoring, setRestoring] = useState(false);
+
+  async function handleRestore() {
+    setRestoring(true);
+    const { error } = await supabase.from("allo_types").update({ active: true }).eq("id", allo.id);
+    if (!error) onRestore({ ...allo, active: true });
+    setRestoring(false);
+  }
+
+  return (
+    <li className="flex items-center justify-between gap-3 rounded-sm border border-ink-border bg-ink-raised/40 px-5 py-3 opacity-70">
+      <span className="text-paper-dim">{allo.name}</span>
+      <button
+        type="button"
+        disabled={restoring}
+        onClick={handleRestore}
+        className="text-sm text-moss hover:underline disabled:opacity-60"
+      >
+        {restoring ? "..." : "Restaurer"}
+      </button>
+    </li>
   );
 }
 
@@ -76,27 +175,23 @@ export function AllosClient({ initialAlloTypes }: { initialAlloTypes: AlloType[]
     }
   }
 
+  function updateOne(next: AlloType) {
+    setAlloTypes((prev) => prev.map((a) => (a.id === next.id ? next : a)));
+  }
+
+  const actifs = alloTypes.filter((a) => a.active);
+  const archives = alloTypes.filter((a) => !a.active);
+
   return (
     <div className="flex flex-col gap-10">
       <ul className="flex flex-col gap-3">
-        {alloTypes.map((allo) => (
-          <li
+        {actifs.map((allo) => (
+          <ActiveAlloRow
             key={allo.id}
-            className="flex flex-col gap-3 rounded-sm border border-ink-border bg-ink-raised p-5 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-lg text-brass-bright">{allo.name}</span>
-              <span className="text-sm text-paper-dim">{allo.description}</span>
-            </div>
-            <PhotoCell
-              allo={allo}
-              onUpdated={(url) =>
-                setAlloTypes((prev) =>
-                  prev.map((a) => (a.id === allo.id ? { ...a, photo_url: url } : a))
-                )
-              }
-            />
-          </li>
+            allo={allo}
+            onChange={updateOne}
+            onArchive={(id) => setAlloTypes((prev) => prev.map((a) => (a.id === id ? { ...a, active: false } : a)))}
+          />
         ))}
       </ul>
 
@@ -137,6 +232,20 @@ export function AllosClient({ initialAlloTypes }: { initialAlloTypes: AlloType[]
           {submitting ? "Ajout..." : "Ajouter"}
         </button>
       </form>
+
+      {archives.length > 0 && (
+        <>
+          <div className="engraved-rule" />
+          <div className="flex flex-col gap-3">
+            <h2 className="font-display text-lg text-fog">Allos supprimés</h2>
+            <ul className="flex flex-col gap-2">
+              {archives.map((allo) => (
+                <ArchivedAlloRow key={allo.id} allo={allo} onRestore={updateOne} />
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -29,6 +29,7 @@ export type AlloType = {
   photo_url: string | null;
   is_custom: boolean;
   sort_order: number;
+  active: boolean;
 };
 
 export type AlloRequest = {
@@ -58,6 +59,7 @@ export type MealMenu = {
   meal_date: string;
   service: "midi" | "soir";
   menu_text: string | null;
+  shotgun_opens_at: string | null;
 };
 
 export type MealSignup = {

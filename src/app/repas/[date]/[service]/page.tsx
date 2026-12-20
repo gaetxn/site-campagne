@@ -13,6 +13,8 @@ import { ShotgunClient } from "./ShotgunClient";
 export const dynamic = "force-dynamic";
 
 const TIME_FORMATTER = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "Europe/Paris",
@@ -26,15 +28,14 @@ export default async function RepasDetailPage({
   const { date, service } = await params;
   if (!isValidMealSlot(date, service)) notFound();
 
-  const [{ data: menu, error: menuError }, open] = await Promise.all([
-    supabase
-      .from("meal_menus")
-      .select("menu_text")
-      .eq("meal_date", date)
-      .eq("service", service)
-      .maybeSingle(),
-    Promise.resolve(isShotgunOpen(date, service)),
-  ]);
+  const { data: menu, error: menuError } = await supabase
+    .from("meal_menus")
+    .select("menu_text, shotgun_opens_at")
+    .eq("meal_date", date)
+    .eq("service", service)
+    .maybeSingle();
+
+  const open = isShotgunOpen(date, service, menu?.shotgun_opens_at);
 
   let signups: MealSignup[] = [];
   let signupsError: string | null = null;
@@ -80,7 +81,8 @@ export default async function RepasDetailPage({
         <ShotgunClient date={date} service={service} initialSignups={signups} />
       ) : (
         <p className="rounded-sm border border-brass/30 bg-ink-raised px-5 py-6 text-paper-dim">
-          Le shotgun ouvre à {TIME_FORMATTER.format(getShotgunOpensAt(date, service))}
+          Le shotgun ouvre à{" "}
+          {TIME_FORMATTER.format(getShotgunOpensAt(date, service, menu?.shotgun_opens_at))}
           , reviens à ce moment-là pour t&apos;inscrire.
         </p>
       )}
